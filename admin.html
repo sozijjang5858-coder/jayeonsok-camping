@@ -1018,6 +1018,57 @@ body { background: #F2EDE3; }
   .today-chip { font-size: 10.5px; padding: 6px 10px; }
 }
 
+/* ==========================================================================
+   69자리 사이트 관리 (유형 탭 + 번호 칸)
+   ========================================================================== */
+
+.site-search { margin: 0 0 10px; width: 100%; }
+
+.admin-site-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.asite-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 3px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--cream-2);
+  text-align: center;
+}
+.asite-cell .a-no { font-size: 11.5px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+.asite-cell .a-size { font-size: 9px; font-weight: 600; color: var(--muted); }
+.asite-cell .a-price { font-size: 9px; font-weight: 700; color: var(--forest-600); }
+.asite-cell .a-flag {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 3px;
+  border-radius: 6px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 12px;
+}
+.asite-cell.is-active {
+  background: var(--forest-700);
+  border-color: var(--forest-700);
+}
+.asite-cell.is-active .a-no,
+.asite-cell.is-active .a-size,
+.asite-cell.is-active .a-price { color: #F2F7EF; }
+
 </style>
 </head>
 <body>
@@ -1163,8 +1214,10 @@ body { background: #F2EDE3; }
       <section class="view" data-view-panel="sites">
         <div class="sites-layout">
           <div class="panel site-picker">
-            <div class="panel-head"><h2>사이트 목록</h2><span class="panel-note">16자리</span></div>
-            <div id="adminSiteList" class="site-picker-list"></div>
+            <div class="panel-head"><h2>사이트 목록</h2><span class="panel-note" id="adminSiteCount">69자리</span></div>
+            <div class="chip-row" id="adminSiteTabs"></div>
+            <input class="input site-search" type="text" id="siteSearch" placeholder="번호 · 이름 검색 (예: 12, 방갈로, 산마루)">
+            <div id="adminSiteList" class="admin-site-grid"></div>
           </div>
           <div>
             <div class="panel">
@@ -1174,15 +1227,11 @@ body { background: #F2EDE3; }
               </div>
               <div class="price-form">
                 <label class="field">
-                  <span class="label">주중 1박</span>
-                  <input class="input amount" type="number" step="1000" id="pvWeekday">
+                  <span class="label">비수기 1박</span>
+                  <input class="input amount" type="number" step="1000" id="pvOff">
                 </label>
                 <label class="field">
-                  <span class="label">주말 1박 <span class="hint">금·토</span></span>
-                  <input class="input amount" type="number" step="1000" id="pvWeekend">
-                </label>
-                <label class="field">
-                  <span class="label">성수기 1박</span>
+                  <span class="label">성수기 1박 <span class="hint">7~8월</span></span>
                   <input class="input amount" type="number" step="1000" id="pvPeak">
                 </label>
                 <label class="field">
@@ -1199,8 +1248,7 @@ body { background: #F2EDE3; }
             <div class="panel">
               <div class="panel-head">
                 <h2>날짜별 방 막기</h2>
-                <span class="panel-note">날짜를 누르면 운영 중지/해제</span>
-              </div>
+                <span class="panel-note">날짜를 누르면 운영 중지/해제</span>              </div>
               <div class="cal" id="adminCal"></div>
               <div class="cal-legend" style="padding-left:2px">
                 <span><i style="background:#1D4531"></i>예약 있음</span>
@@ -1317,7 +1365,7 @@ body { background: #F2EDE3; }
   'use strict';
 
   var STORAGE_KEY = 'cheongdo-nature-camp:v1';
-  var SCHEMA = 1;
+  var SCHEMA = 2;
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
   var TYPE = {
@@ -1441,6 +1489,76 @@ body { background: #F2EDE3; }
 
   /* ---------------------------------------------------------------- 기준 데이터 */
 
+  /* 캠핑 사이트 1~58번 · 주차장 제외 실측 치수(m) */
+  var CAMP_SIZES = [
+    '4.5 × 8', '4.6 × 8', '4.9 × 8.5', '5.5 × 8', '5 × 8', '5 × 8', '5 × 8', '4 × 8.5', '4.5 × 8', '5.5 × 6.7',
+    '5.8 × 7.5', '4.6 × 8', '5 × 7', '5 × 6.5', '5.5 × 7', '6 × 7', '5.5 × 6.5', '4 × 7', '6 × 7', '4.8 × 7.4',
+    '5 × 6.4', '6.5 × 7.6', '4.8 × 7', '5.5 × 7', '5 × 7', '5.5 × 7.4', '4.6 × 7', '4 × 7', '4 × 7', '4.2 × 7',
+    '5.5 × 6', '6.5 × 6.5', '5.5 × 7', '6.5 × 7', '6 × 7', '6 × 7', '5.5 × 6', '5.5 × 6.5', '5.7 × 7', '5 × 7.5',
+    '5.3 × 7', '5 × 7', '6 × 6.5', '5 × 7', '4.5 × 7', '5.5 × 6.7', '5.4 × 7', '5.2 × 6.3', '4.6 × 7', '3.8 × 6.5',
+    '5.3 × 7', '5.3 × 7', '4.5 × 6.6', '5.6 × 6', '5.7 × 6', '4.5 × 7', '4.5 × 7', '4.5 × 6.7'
+  ];
+
+  function pad2s(n) { return (n < 10 ? '0' : '') + n; }
+
+  /** 실제 운영 중인 69자리 (펜션 5 · 방갈로 6 · 캠핑 58) */
+  function buildSites() {
+    var out = [];
+    var i;
+
+    /* 캠핑 사이트 1~58번 */
+    for (i = 1; i <= 58; i++) {
+      out.push({
+        id: 'C-' + pad2s(i), type: 'camp', no: i,
+        name: i + '번', zone: '캠핑 사이트',
+        base: 4, max: 4, cars: 1, extraFee: 0,
+        size: CAMP_SIZES[i - 1],
+        price: { off: 50000, peak: 70000 },
+        tags: ['파쇄석', '전기 사용'],
+        note: '주차장 제외 ' + CAMP_SIZES[i - 1] + 'm · 텐트 1동 · 차량 1대',
+        blocks: []
+      });
+    }
+
+    /* 방갈로 1~6호 (모두 에어컨 없음) */
+    for (i = 1; i <= 6; i++) {
+      out.push({
+        id: 'B-' + pad2s(i), type: 'bungalow', no: i,
+        name: '방갈로 ' + i + '호', zone: '원목 방갈로',
+        base: 4, max: 4, cars: 1, extraFee: 0,
+        size: '',
+        price: { off: 80000, peak: 120000 },
+        tags: ['원목 구조', '에어컨 없음'],
+        note: '텐트 없이 이용하는 원목 방갈로 · 기준 4인 · 차량 1대',
+        blocks: []
+      });
+    }
+
+    /* 펜션 5실 */
+    out.push({ id: 'P-01', type: 'pension', no: 1, name: '산마루', zone: '펜션 · 2층',
+      base: 12, max: 15, cars: 3, extraFee: 0, size: '',
+      price: { off: 450000, peak: 600000 }, tags: ['독채', '2층'],
+      note: '기준 12인 · 최대 15인 · 입실 14:00 / 퇴실 11:00', blocks: [] });
+    out.push({ id: 'P-02', type: 'pension', no: 2, name: '황토', zone: '펜션 · 2층',
+      base: 4, max: 4, cars: 2, extraFee: 0, size: '',
+      price: { off: 150000, peak: 200000 }, tags: ['독채', '2층'],
+      note: '기준 4인 · 최대 4인 · 입실 14:00 / 퇴실 11:00', blocks: [] });
+    out.push({ id: 'P-03', type: 'pension', no: 3, name: '하늘', zone: '펜션 · 1층',
+      base: 4, max: 4, cars: 2, extraFee: 0, size: '',
+      price: { off: 150000, peak: 200000 }, tags: ['독채', '1층'],
+      note: '기준 4인 · 최대 4인 · 입실 14:00 / 퇴실 11:00', blocks: [] });
+    out.push({ id: 'P-04', type: 'pension', no: 4, name: '구름', zone: '펜션 · 1층',
+      base: 4, max: 4, cars: 2, extraFee: 0, size: '',
+      price: { off: 150000, peak: 200000 }, tags: ['독채', '1층'],
+      note: '기준 4인 · 최대 4인 · 입실 14:00 / 퇴실 11:00', blocks: [] });
+    out.push({ id: 'P-05', type: 'pension', no: 5, name: '자연', zone: '펜션 · 1층',
+      base: 8, max: 10, cars: 3, extraFee: 0, size: '',
+      price: { off: 300000, peak: 400000 }, tags: ['독채', '1층'],
+      note: '기준 8인 · 최대 10인 · 입실 14:00 / 퇴실 11:00', blocks: [] });
+
+    return out;
+  }
+
   function defaultState() {
     return {
       meta: {
@@ -1456,9 +1574,10 @@ body { background: #F2EDE3; }
         address: '경상북도 청도군 운문면 운문로 1398',
         checkInTime: '14:00',
         checkOutTime: '12:00',
+        pensionCheckOutTime: '11:00',
         notice: {
           enabled: true,
-          text: '12월부터 주말 사이트 요금이 조정되었습니다. 예약 전 요금을 확인해 주세요.'
+          text: '성수기는 7~8월입니다. 예약 후 24시간 안에 입금되지 않으면 자동 취소됩니다.'
         },
         bank: {
           bank: '농협',
@@ -1466,66 +1585,24 @@ body { background: #F2EDE3; }
           holder: '자연속캠핑장'
         },
         seasons: {
-          peakRanges: [{ from: '2027-07-10', to: '2027-08-20' }],
-          weekendDays: [5, 6]
+          peakMonths: [7, 8]
+        },
+        pyeongsang: {
+          hours: '10:00 ~ 18:00',
+          notice: '평상은 전화로 예약합니다. (010-0000-0000)',
+          items: [
+            { id: 'big', name: '큰 평상', base: 8, cars: 2, price: 100000, features: '지붕 · 선풍기' },
+            { id: 'small', name: '작은 평상', base: 4, cars: 1, price: 50000, features: '지붕' }
+          ]
         },
         options: [
           { id: 'wood', name: '장작 1망', price: 10000, unit: '망' },
           { id: 'charcoal', name: '숯 + 그릴 세트', price: 8000, unit: '세트' },
           { id: 'bedding', name: '추가 침구 세트', price: 5000, unit: '세트' }
         ],
-        cancelPolicy: '입실 3일 전까지 무료 취소, 이후에는 1박 요금이 발생합니다.'
+        cancelPolicy: '예약 취소·변경과 당일 예약은 전화(010-0000-0000)로 접수합니다.'
       },
-      sites: [
-        { id: 'A-01', type: 'camp', name: 'A구역 1번', zone: 'A구역 · 계곡뷰', base: 4, max: 6, extraFee: 10000,
-          price: { weekday: 35000, weekend: 40000, peak: 55000 },
-          tags: ['파쇄석', '나무 그늘', '전기 사용'], note: '계곡까지 20m, 그늘 많은 자리', blocks: [] },
-        { id: 'A-02', type: 'camp', name: 'A구역 2번', zone: 'A구역 · 계곡뷰', base: 4, max: 6, extraFee: 10000,
-          price: { weekday: 35000, weekend: 40000, peak: 55000 },
-          tags: ['파쇄석', '나무 그늘', '전기 사용'], note: '계곡 바로 앞, 물소리 들리는 자리', blocks: [] },
-        { id: 'A-03', type: 'camp', name: 'A구역 3번', zone: 'A구역 · 계곡뷰', base: 4, max: 6, extraFee: 10000,
-          price: { weekday: 35000, weekend: 40000, peak: 55000 },
-          tags: ['파쇄석', '나무 그늘', '전기 사용'], note: '넓은 사이트, 대형 텐트 가능', blocks: [] },
-        { id: 'A-04', type: 'camp', name: 'A구역 4번', zone: 'A구역 · 계곡뷰', base: 4, max: 6, extraFee: 10000,
-          price: { weekday: 35000, weekend: 40000, peak: 55000 },
-          tags: ['파쇄석', '나무 그늘', '전기 사용'], note: '계곡 산책로 입구', blocks: [] },
-        { id: 'A-05', type: 'camp', name: 'A구역 5번', zone: 'A구역 · 계곡뷰', base: 4, max: 6, extraFee: 10000,
-          price: { weekday: 35000, weekend: 40000, peak: 55000 },
-          tags: ['파쇄석', '나무 그늘', '전기 사용'], note: '구역 끝 조용한 자리', blocks: [] },
-        { id: 'B-01', type: 'camp', name: 'B구역 1번', zone: 'B구역 · 수영장 인근', base: 4, max: 6, extraFee: 10000,
-          price: { weekday: 30000, weekend: 38000, peak: 48000 },
-          tags: ['파쇄석', '수영장 30m', '전기 사용'], note: '아이들과 가까운 자리', blocks: [] },
-        { id: 'B-02', type: 'camp', name: 'B구역 2번', zone: 'B구역 · 수영장 인근', base: 4, max: 6, extraFee: 10000,
-          price: { weekday: 30000, weekend: 38000, peak: 48000 },
-          tags: ['파쇄석', '수영장 30m', '전기 사용'], note: '개수대 가까움', blocks: [] },
-        { id: 'B-03', type: 'camp', name: 'B구역 3번', zone: 'B구역 · 수영장 인근', base: 4, max: 6, extraFee: 10000,
-          price: { weekday: 30000, weekend: 38000, peak: 48000 },
-          tags: ['파쇄석', '수영장 30m', '전기 사용'], note: '트램폴린 바로 옆', blocks: [] },
-        { id: 'B-04', type: 'camp', name: 'B구역 4번', zone: 'B구역 · 수영장 인근', base: 4, max: 6, extraFee: 10000,
-          price: { weekday: 30000, weekend: 38000, peak: 48000 },
-          tags: ['파쇄석', '수영장 30m', '전기 사용'], note: '매점과 가까움', blocks: [] },
-        { id: 'B-05', type: 'camp', name: 'B구역 5번', zone: 'B구역 · 수영장 인근', base: 4, max: 6, extraFee: 10000,
-          price: { weekday: 30000, weekend: 38000, peak: 48000 },
-          tags: ['파쇄석', '수영장 30m', '전기 사용'], note: '구역 안쪽, 바람 막이는 자리', blocks: [] },
-        { id: 'G-01', type: 'bungalow', name: '방갈로 1호', zone: '원목 방갈로', base: 4, max: 5, extraFee: 10000,
-          price: { weekday: 80000, weekend: 90000, peak: 120000 },
-          tags: ['원목 구조', '전기·조명', '개별 데크'], note: '텐트 없이 오는 캠핑, 4인 기준', blocks: [] },
-        { id: 'G-02', type: 'bungalow', name: '방갈로 2호', zone: '원목 방갈로', base: 4, max: 5, extraFee: 10000,
-          price: { weekday: 80000, weekend: 90000, peak: 120000 },
-          tags: ['원목 구조', '전기·조명', '개별 데크'], note: '수영장 쪽 창가 방갈로', blocks: [] },
-        { id: 'G-03', type: 'bungalow', name: '방갈로 3호', zone: '원목 방갈로', base: 4, max: 5, extraFee: 10000,
-          price: { weekday: 90000, weekend: 100000, peak: 120000 },
-          tags: ['원목 구조', '전기·조명', '개별 데크'], note: '가장 넓은 방갈로', blocks: [] },
-        { id: 'P-201', type: 'pension', name: '숲속 201호', zone: '펜션 · 4인 독채', base: 4, max: 4, extraFee: 0,
-          price: { weekday: 150000, weekend: 170000, peak: 220000 },
-          tags: ['독채', '주방·욕실', '테라스'], note: '숲을 마주한 4인 가족 객실', blocks: [] },
-        { id: 'P-202', type: 'pension', name: '계곡 202호', zone: '펜션 · 6인 독채', base: 6, max: 8, extraFee: 20000,
-          price: { weekday: 200000, weekend: 230000, peak: 280000 },
-          tags: ['독채', '주방·욕실 2', '계곡뷰'], note: '계곡 바로 앞 6인 객실', blocks: [] },
-        { id: 'P-301', type: 'pension', name: '가족실 301호', zone: '펜션 · 8인 독채', base: 8, max: 10, extraFee: 20000,
-          price: { weekday: 250000, weekend: 290000, peak: 350000 },
-          tags: ['독채', '주방·거실', '단체'], note: '단체·가족 모임용 가장 큰 객실', blocks: [] }
-      ],
+      sites: buildSites(),
       reservations: []
     };
   }
@@ -1547,30 +1624,40 @@ body { background: #F2EDE3; }
   /* ---------------------------------------------------------------- 요금 */
 
   function seasonOf(state, dateISO) {
-    var seasons = state.settings.seasons;
-    var ranges = seasons.peakRanges || [];
-    for (var i = 0; i < ranges.length; i++) {
-      if (dateISO >= ranges[i].from && dateISO <= ranges[i].to) { return 'peak'; }
+    var seasons = state.settings.seasons || {};
+    var months = seasons.peakMonths || [7, 8];
+    var month = parseISO(dateISO).getMonth() + 1;
+    for (var i = 0; i < months.length; i++) {
+      if (Number(months[i]) === month) { return 'peak'; }
     }
-    var day = parseISO(dateISO).getDay();
-    var weekendDays = seasons.weekendDays || [5, 6];
-    for (var j = 0; j < weekendDays.length; j++) {
-      if (day === weekendDays[j]) { return 'weekend'; }
-    }
-    return 'weekday';
+    return 'off';
   }
 
   function seasonLabel(key) {
     if (key === 'peak') { return '성수기'; }
-    if (key === 'weekend') { return '주말'; }
-    return '주중';
+    return '비수기';
   }
 
+  /** 비수기/성수기 2단계 요금 */
   function nightlyPrice(site, season) {
     var p = site.price || {};
-    if (season === 'peak') { return p.peak || p.weekend || p.weekday || 0; }
-    if (season === 'weekend') { return p.weekend || p.weekday || 0; }
-    return p.weekday || 0;
+    if (season === 'peak') { return p.peak || p.off || 0; }
+    return p.off || 0;
+  }
+
+  /** "4.5 × 8m (주차장 제외)" — 치수가 없는 객실은 '' */
+  function sizeText(site) {
+    if (!site || !site.size) { return ''; }
+    return site.size + 'm (주차장 제외)';
+  }
+
+  /** 펜션은 퇴실 11:00, 캠핑·방갈로는 퇴실 12:00 — 입실은 모두 14:00 */
+  function timesOf(state, type) {
+    var s = state.settings || {};
+    return {
+      in: s.checkInTime || '14:00',
+      out: (type === 'pension' ? (s.pensionCheckOutTime || '11:00') : (s.checkOutTime || '12:00'))
+    };
   }
 
   function quote(state, siteId, checkIn, checkOut, adults, children, opts) {
@@ -1901,25 +1988,25 @@ body { background: #F2EDE3; }
       return guestCount;
     }
 
-    addRes({ siteId: 'A-02', checkIn: addDays(t, -2), checkOut: t, adults: 2, children: 1,
+    addRes({ siteId: 'C-02', checkIn: addDays(t, -2), checkOut: t, adults: 2, children: 1,
       guestName: '박지훈', phone: '010-2456-7788', carNumber: '12가 3456', status: 'confirmed',
       memo: '늦게 도착합니다. 20시쯤 도착 예정이에요.', options: { wood: 1 } });
 
-    addRes({ siteId: 'G-02', checkIn: t, checkOut: addDays(t, 1), adults: 2, children: 0,
+    addRes({ siteId: 'B-01', checkIn: t, checkOut: addDays(t, 1), adults: 2, children: 0,
       guestName: '이수진', phone: '010-3344-5566', carNumber: '89나 7712', status: 'confirmed',
       memo: '방갈로 앞에 주차하고 싶어요.' });
 
-    addRes({ siteId: 'P-201', checkIn: addDays(t, 3), checkOut: addDays(t, 5), adults: 2, children: 0,
+    addRes({ siteId: 'P-03', checkIn: addDays(t, 3), checkOut: addDays(t, 5), adults: 2, children: 0,
       guestName: '최민호', phone: '010-7788-9900', carNumber: '34다 1188', status: 'pending',
       memo: '늦은 입실 예정입니다.', options: { bedding: 1 } });
 
-    addRes({ siteId: 'P-202', checkIn: addDays(t, -6), checkOut: addDays(t, -4), adults: 6, children: 0,
+    addRes({ siteId: 'P-05', checkIn: addDays(t, -6), checkOut: addDays(t, -4), adults: 6, children: 0,
       guestName: '김하늘', phone: '010-5566-1122', status: 'cancelled', memo: '일정이 바뀌어 취소합니다.' });
 
-    var a1 = siteById(state, 'A-01');
-    a1.blocks = [addDays(t, 14), addDays(t, 15)];
-    var b5 = siteById(state, 'B-05');
-    b5.blocks = [addDays(t, 2)];
+    var c1 = siteById(state, 'C-01');
+    c1.blocks = [addDays(t, 14), addDays(t, 15)];
+    var c5 = siteById(state, 'C-05');
+    c5.blocks = [addDays(t, 2)];
 
     state.reservations.sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
     state.meta.seq = 10;
@@ -2044,6 +2131,8 @@ body { background: #F2EDE3; }
     formatPhone: formatPhone,
     esc: esc,
     seasonLabel: seasonLabel,
+    sizeText: sizeText,
+    timesOf: timesOf,
     /* 데이터 */
     defaultState: defaultState,
     siteById: siteById,
@@ -2091,7 +2180,9 @@ body { background: #F2EDE3; }
     view: 'dashboard',
     filter: 'all',
     query: '',
-    siteId: 'A-01',
+    siteId: 'C-01',
+    siteType: 'camp',
+    siteQuery: '',
     calMonth: C.monthKey(TODAY),
     authed: false,
     modalId: null
@@ -2390,38 +2481,54 @@ body { background: #F2EDE3; }
   /* ------------------------------------------------------------- 사이트·요금 */
 
   function renderSitePicker(state) {
-    var types = ['camp', 'bungalow', 'pension'];
-    var html = '';
-    for (var i = 0; i < types.length; i++) {
-      var list = C.sitesByType(state, types[i]);
-      html += '<div class="site-picker-group">' + C.TYPE[types[i]].label + '</div>';
-      for (var j = 0; j < list.length; j++) {
-        var s = list[j];
-        var blockCount = (s.blocks || []).length;
-        html += '' +
-          '<button type="button" class="site-pick-row' + (A.siteId === s.id ? ' is-active' : '') + '" data-asite="' + s.id + '">' +
-            '<span class="s-name">' + C.esc(s.name) + '</span>' +
-            (blockCount ? '<span class="s-flag">' + blockCount + '일 막음</span>' : '') +
-            '<span class="s-price">' + C.comma(s.price.weekday) + '원</span>' +
-          '</button>';
-      }
+    var counts = {
+      camp: C.sitesByType(state, 'camp').length,
+      bungalow: C.sitesByType(state, 'bungalow').length,
+      pension: C.sitesByType(state, 'pension').length
+    };
+    var tabs = [['camp', '캠핑'], ['bungalow', '방갈로'], ['pension', '펜션']];
+    var tabHtml = '';
+    for (var t = 0; t < tabs.length; t++) {
+      tabHtml += '<button type="button" class="chip' + (A.siteType === tabs[t][0] ? ' is-active' : '') +
+        '" data-sitetype="' + tabs[t][0] + '">' + tabs[t][1] + ' <span style="opacity:.65">' + counts[tabs[t][0]] + '</span></button>';
     }
-    el('adminSiteList').innerHTML = html;
+    el('adminSiteTabs').innerHTML = tabHtml;
+    el('adminSiteCount').textContent = state.sites.length + '자리';
+
+    var list = C.sitesByType(state, A.siteType);
+    var q = A.siteQuery.trim().toLowerCase();
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (q) {
+        var hay = (String(s.no || '') + ' ' + s.name + ' ' + s.id).toLowerCase();
+        if (hay.indexOf(q) < 0) { continue; }
+      }
+      var blockCount = (s.blocks || []).length;
+      html += '' +
+        '<button type="button" class="asite-cell' + (A.siteId === s.id ? ' is-active' : '') + '" data-asite="' + s.id + '">' +
+          '<span class="a-no">' + C.esc(s.no ? s.no + '번' : s.name) + '</span>' +
+          (s.size ? '<span class="a-size">' + C.esc(s.size) + 'm</span>' : '<span class="a-size">' + C.esc(s.base) + '인</span>') +
+          '<span class="a-price">' + C.comma(s.price.off) + '</span>' +
+          (blockCount ? '<span class="a-flag">' + blockCount + '</span>' : '') +
+        '</button>';
+    }
+    el('adminSiteList').innerHTML = html || '<div class="mini-empty" style="padding:20px">조건에 맞는 자리가 없습니다.</div>';
   }
 
   function renderSites() {
     var state = D.get();
     var site = C.siteById(state, A.siteId);
-    if (!site) { site = state.sites[0]; A.siteId = site.id; }
+    if (!site) { site = C.sitesByType(state, A.siteType)[0] || state.sites[0]; A.siteId = site.id; }
+    if (site['type'] !== A.siteType) { A.siteType = site['type']; }
     renderSitePicker(state);
 
     el('sitePanelTitle').textContent = site.name + ' 요금';
-    el('sitePanelType').textContent = C.TYPE[site.type].label + ' · ' + site.zone;
-    if (document.activeElement !== el('pvWeekday')) { el('pvWeekday').value = site.price.weekday; }
-    if (document.activeElement !== el('pvWeekend')) { el('pvWeekend').value = site.price.weekend; }
+    el('sitePanelType').textContent = C.TYPE[site['type']].label + ' · ' + site.zone + (site.size ? ' · ' + site.size + 'm' : '');
+    if (document.activeElement !== el('pvOff')) { el('pvOff').value = site.price.off; }
     if (document.activeElement !== el('pvPeak')) { el('pvPeak').value = site.price.peak; }
     if (document.activeElement !== el('pvExtra')) { el('pvExtra').value = site.extraFee || 0; }
-    el('priceHint').textContent = '기준 ' + site.base + '인 · 최대 ' + site.max + '인 · 운영중지 ' + (site.blocks || []).length + '일';
+    el('priceHint').textContent = '기준 ' + site.base + '인' + (site.max > site.base ? ' · 최대 ' + site.max + '인' : '') + ' · 운영중지 ' + (site.blocks || []).length + '일';
 
     renderAdminCalendar(state, site);
   }
@@ -2495,18 +2602,16 @@ body { background: #F2EDE3; }
       var v = Number(String(el(id).value).replace(/[^0-9]/g, ''));
       return isNaN(v) ? 0 : v;
     }
-    var weekday = num('pvWeekday');
-    var weekend = num('pvWeekend');
+    var off = num('pvOff');
     var peak = num('pvPeak');
     var extra = num('pvExtra');
-    if (weekday < 1000 || weekend < 1000 || peak < 1000) {
+    if (off < 1000 || peak < 1000) {
       toast('요금을 1,000원 이상으로 입력해 주세요.');
       return;
     }
     D.transaction(function (s) {
       var target = C.siteById(s, A.siteId);
-      target.price.weekday = weekday;
-      target.price.weekend = weekend;
+      target.price.off = off;
       target.price.peak = peak;
       target.extraFee = extra;
       return true;
@@ -2620,6 +2725,15 @@ body { background: #F2EDE3; }
         return;
       }
 
+      var stype = t.closest('[data-sitetype]');
+      if (stype) {
+        A.siteType = stype.getAttribute('data-sitetype');
+        var first = C.sitesByType(D.get(), A.siteType)[0];
+        if (first) { A.siteId = first.id; }
+        renderSites();
+        return;
+      }
+
       var ccal = t.closest('[data-ccal]');
       if (ccal) {
         A.calMonth = C.addMonths(A.calMonth, ccal.getAttribute('data-ccal') === 'next' ? 1 : -1);
@@ -2638,7 +2752,8 @@ body { background: #F2EDE3; }
         var ok = window.confirm('데모 데이터를 처음 상태로 되돌릴까요?\n지금까지 만든 예약·요금 변경은 모두 사라집니다.');
         if (ok) {
           D.resetDemo();
-          A.siteId = 'A-01';
+          A.siteId = 'C-01';
+          A.siteType = 'camp';
           toast('데모 데이터를 초기화했습니다.');
           renderAll();
         }
@@ -2649,6 +2764,11 @@ body { background: #F2EDE3; }
     el('resSearch').addEventListener('input', function () {
       A.query = this.value;
       renderReservations();
+    });
+
+    el('siteSearch').addEventListener('input', function () {
+      A.siteQuery = this.value;
+      renderSites();
     });
 
     el('noticeInput').addEventListener('input', function () {
