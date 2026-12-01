@@ -551,7 +551,9 @@ main { flex: 1; padding-bottom: 20px; }
 .hero::after {
   content: "";
   position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(8, 22, 14, .02) 26%, rgba(7, 20, 13, .3) 56%, rgba(7, 20, 13, .78) 100%);
+  background:
+    linear-gradient(180deg, rgba(7, 20, 13, .42) 0%, rgba(7, 20, 13, 0) 34%),
+    linear-gradient(180deg, rgba(8, 22, 14, .02) 26%, rgba(7, 20, 13, .3) 56%, rgba(7, 20, 13, .78) 100%);
 }
 .hero-inner {
   position: absolute;
@@ -2991,9 +2993,10 @@ body.lb-open { overflow: hidden; }
     pension: { src: './images/thumbs/spring-2.jpg', alt: '벚꽃이 핀 캠핑장 산책로' }
   };
 
-  function photoThumb(type) {
+  function photoThumb(type, decorative) {
     var p = TYPE_PHOTO[type] || TYPE_PHOTO.camp;
-    return '<img src="' + p.src + '" alt="' + p.alt + '" loading="lazy" decoding="async" width="420" height="525">';
+    var alt = decorative ? '' : p.alt;
+    return '<img src="' + p.src + '" alt="' + alt + '" loading="lazy" decoding="async" width="420" height="525">';
   }
 
   function scene(type) {
@@ -3159,7 +3162,7 @@ body.lb-open { overflow: hidden; }
     var times = C.timesOf(state, site.type);
     return '' +
       '<button class="site-card' + (check.ok ? '' : ' is-off') + '" data-site="' + site.id + '">' +
-        '<span class="thumb">' + photoThumb(site.type) + '</span>' +
+        '<span class="thumb">' + photoThumb(site.type, true) + '</span>' +
         '<span class="body">' +
           '<span class="name">' + C.esc(site.name) +
             '<span class="status-pill ' + (check.ok ? 'on' : 'off') + '">' + (check.ok ? '예약가능' : '마감') + '</span>' +
@@ -3429,7 +3432,7 @@ body.lb-open { overflow: hidden; }
         } else {
           siteHtml += '' +
             '<button type="button" class="site-pick pk-row' + (selected ? ' is-selected' : '') + (check.ok ? '' : ' is-off') + '" data-pick="' + site.id + '">' +
-              '<span class="p-thumb">' + photoThumb(site.type) + '</span>' +
+              '<span class="p-thumb">' + photoThumb(site.type, true) + '</span>' +
               '<span class="p-body">' +
                 '<span class="p-name">' + C.esc(site.name) + (check.ok ? '' : ' <span class="status-pill off">' + priceText + '</span>') + '</span>' +
                 '<span class="p-meta">기준 ' + site.base + '인' + (site.max > site.base ? ' / 최대 ' + site.max + '인' : '') + ' · 차량 ' + site.cars + '대</span>' +
