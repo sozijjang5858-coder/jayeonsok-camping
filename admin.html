@@ -1365,7 +1365,7 @@ body { background: #F2EDE3; }
   'use strict';
 
   var STORAGE_KEY = 'cheongdo-nature-camp:v1';
-  var SCHEMA = 3;
+  var SCHEMA = 4;
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
   var TYPE = {
@@ -1524,12 +1524,12 @@ body { background: #F2EDE3; }
     for (i = 1; i <= 6; i++) {
       out.push({
         id: 'B-' + pad2s(i), type: 'bungalow', no: i,
-        name: '방갈로 ' + i + '호', zone: '원목 방갈로',
+        name: '방갈로 ' + i + '호', zone: '방갈로',
         base: 4, max: 4, cars: 1, extraFee: 0,
         size: '',
         price: { off: 80000, peak: 120000 },
-        tags: ['원목 구조', '에어컨 없음'],
-        note: '텐트 없이 이용하는 원목 방갈로 · 기준 4인 · 차량 1대',
+        tags: ['에어컨 없음', '바닥 전기판넬(바닥난방)'],
+        note: '텐트 없이 이용하는 방갈로 · 바닥 전기판넬(바닥난방) · 기준 4인 · 차량 1대',
         blocks: []
       });
     }
