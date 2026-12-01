@@ -2515,7 +2515,7 @@ body { background: #F2EDE3; }
       var blockCount = (s.blocks || []).length;
       html += '' +
         '<button type="button" class="asite-cell' + (A.siteId === s.id ? ' is-active' : '') + '" data-asite="' + s.id + '">' +
-          '<span class="a-no">' + C.esc(s.type === 'camp_placeholder' ? '' : (s.type === 'camp' ? s.no + '번' : (s.type === 'bungalow' ? s.no + '호' : s.name))) + '</span>' +
+          '<span class="a-no">' + C.esc(s.type === 'camp' ? s.no + '번' : (s.type === 'bungalow' ? s.no + '호' : s.name)) + '</span>' +
           (s.size ? '<span class="a-size">' + C.esc(s.size) + 'm</span>' : '<span class="a-size">' + C.esc(s.base) + '인</span>') +
           '<span class="a-price">' + C.comma(s.price.off) + '</span>' +
           (blockCount ? '<span class="a-flag">' + blockCount + '</span>' : '') +
