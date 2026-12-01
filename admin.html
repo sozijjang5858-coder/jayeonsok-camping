@@ -1651,6 +1651,13 @@ body { background: #F2EDE3; }
     return site.size + 'm (주차장 제외)';
   }
 
+  /** 구분 라벨과 같은 구역명은 중복 표시하지 않음 */
+  function zoneText(site) {
+    if (!site || !site.zone) { return ''; }
+    var label = TYPE[site.type] ? TYPE[site.type].label : '';
+    return site.zone === label ? '' : site.zone;
+  }
+
   /** 펜션은 퇴실 11:00, 캠핑·방갈로는 퇴실 12:00 — 입실은 모두 14:00 */
   function timesOf(state, type) {
     var s = state.settings || {};
@@ -2132,6 +2139,7 @@ body { background: #F2EDE3; }
     esc: esc,
     seasonLabel: seasonLabel,
     sizeText: sizeText,
+    zoneText: zoneText,
     timesOf: timesOf,
     /* 데이터 */
     defaultState: defaultState,
