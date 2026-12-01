@@ -2532,7 +2532,7 @@ body { background: #F2EDE3; }
     renderSitePicker(state);
 
     el('sitePanelTitle').textContent = site.name + ' 요금';
-    el('sitePanelType').textContent = C.TYPE[site['type']].label + ' · ' + site.zone + (site.size ? ' · ' + site.size + 'm' : '');
+    el('sitePanelType').textContent = C.TYPE[site['type']].label + (C.zoneText(site) ? ' · ' + C.zoneText(site) : '') + (site.size ? ' · ' + site.size + 'm' : '') + ' · 기준 ' + site.base + '인' + (site.max > site.base ? '/최대 ' + site.max + '인' : '');
     if (document.activeElement !== el('pvOff')) { el('pvOff').value = site.price.off; }
     if (document.activeElement !== el('pvPeak')) { el('pvPeak').value = site.price.peak; }
     if (document.activeElement !== el('pvExtra')) { el('pvExtra').value = site.extraFee || 0; }
