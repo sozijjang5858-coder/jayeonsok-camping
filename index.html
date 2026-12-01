@@ -539,7 +539,15 @@ main { flex: 1; padding-bottom: 20px; }
   background: var(--forest-900);
   isolation: isolate;
 }
-.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 46%;
+  display: block;
+}
 .hero::after {
   content: "";
   position: absolute; inset: 0;
@@ -733,6 +741,7 @@ main { flex: 1; padding-bottom: 20px; }
   background: var(--forest-800);
 }
 .type-thumb svg { width: 100%; height: 100%; display: block; }
+.type-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .type-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .type-body .tn { font-size: 14.5px; font-weight: 800; letter-spacing: -.03em; }
 .type-body .td { margin-top: 3px; font-size: 11.5px; color: var(--muted); font-weight: 500; letter-spacing: -.01em; }
@@ -879,6 +888,7 @@ main { flex: 1; padding-bottom: 20px; }
   background: var(--forest-800);
 }
 .site-card .thumb svg { width: 100%; height: 100%; display: block; }
+.site-card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .site-card .body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .site-card .name { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 800; letter-spacing: -.03em; }
 .site-card .zone { margin-top: 3px; font-size: 11px; color: var(--muted); font-weight: 600; }
@@ -997,6 +1007,7 @@ main { flex: 1; padding-bottom: 20px; }
 .site-pick.is-off { background: #FAF8F4; opacity: .72; }
 .site-pick .p-thumb { width: 46px; height: 46px; border-radius: 11px; overflow: hidden; flex: none; }
 .site-pick .p-thumb svg { width: 100%; height: 100%; display: block; }
+.site-pick .p-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .site-pick .p-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .site-pick .p-name { font-size: 13.5px; font-weight: 800; letter-spacing: -.03em; display: flex; align-items: center; gap: 6px; }
 .site-pick .p-meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-weight: 500; }
@@ -1430,7 +1441,15 @@ main { flex: 1; padding-bottom: 20px; }
   border-radius: 15px;
   background: var(--cream-2);
   border: 1px solid var(--line-2);
+  overflow: hidden;
 }
+.pyeong-card .pc-photo {
+  margin: -12px -13px 10px;
+  height: 88px;
+  overflow: hidden;
+  background: var(--forest-800);
+}
+.pyeong-card .pc-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pyeong-card .pc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
 .pyeong-card .pc-head strong { font-size: 13px; font-weight: 800; letter-spacing: -.03em; }
 .pyeong-card .pc-head span { font-size: 12px; font-weight: 800; color: var(--forest-600); }
@@ -1445,6 +1464,119 @@ main { flex: 1; padding-bottom: 20px; }
   color: var(--muted);
   line-height: 1.5;
 }
+
+/* ==========================================================================
+   사계절 현장 사진 갤러리 · 라이트박스
+   ========================================================================== */
+
+.gallery {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 16px 4px;
+  margin: 0 -16px;
+  scrollbar-width: none;
+}
+.gallery::-webkit-scrollbar { display: none; }
+
+.g-card {
+  position: relative;
+  flex: none;
+  width: 146px;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--forest-800);
+  scroll-snap-align: start;
+  box-shadow: var(--shadow-1);
+  text-align: left;
+  transition: transform .14s ease;
+}
+.g-card:active { transform: scale(.985); }
+.g-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.g-cap {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 26px 10px 9px;
+  background: linear-gradient(180deg, rgba(6, 18, 12, 0), rgba(6, 18, 12, .74));
+  color: #F4F7EF;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -.01em;
+}
+.g-cap em {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: #CBE0C4;
+}
+.gallery-note { margin: 8px 4px 0; font-size: 10.5px; color: var(--muted-2); }
+
+body.lb-open { overflow: hidden; }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 16px 72px;
+  background: rgba(6, 14, 10, .94);
+  backdrop-filter: blur(6px);
+}
+.lightbox[hidden] { display: none; }
+.lb-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  max-height: 100%;
+}
+.lb-img {
+  max-width: 100%;
+  max-height: calc(100vh - 210px);
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .85);
+  background: #0B1A12;
+}
+.lb-cap {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #E7EFE1;
+  letter-spacing: -.01em;
+  text-align: center;
+}
+.lb-close,
+.lb-nav {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .14);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+.lb-close { top: calc(14px + env(safe-area-inset-top)); right: 14px; }
+.lb-nav { top: 50%; transform: translateY(-50%); }
+.lb-prev { left: 10px; }
+.lb-next { right: 10px; }
 
 </style>
 </head>
@@ -1466,7 +1598,6 @@ main { flex: 1; padding-bottom: 20px; }
     <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 20.6c3.2 0 5.4-2.1 5.4-5.1 0-4.2-5.4-9.6-5.4-9.6s-5.4 5.4-5.4 9.6c0 3 2.2 5.1 5.4 5.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 17.8c1.1 0 1.9-.9 1.9-2 0-1.6-1.9-3.7-1.9-3.7s-1.9 2.1-1.9 3.7c0 1.1.8 2 1.9 2Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
     <symbol id="i-shower" viewBox="0 0 24 24"><path d="M12 3.2v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.4 12.2h11.2a5.6 5.6 0 0 0-11.2 0Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.2 15.6v1.6M12 16.4v2M14.8 15.6v1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     <symbol id="i-parking" viewBox="0 0 24 24"><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="4.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 16.4V8.2h2.5a2.5 2.5 0 0 1 0 5h-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
-    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.6 9.4a12.4 12.4 0 0 1 16.8 0M6.8 12.8a8 8 0 0 1 10.4 0M9.8 16.2a4 4 0 0 1 4.4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="19.4" r="1.1" fill="currentColor"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9.2 5.4 15.8 12l-6.6 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.8 5.4 8.2 12l6.6 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.6 12.6 9.4 17.4 19.4 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -1500,55 +1631,7 @@ main { flex: 1; padding-bottom: 20px; }
     <!-- ============================================================ 홈 -->
     <section class="screen is-active" data-screen="home">
       <div class="hero">
-        <svg class="hero-art" viewBox="0 0 430 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#07150E"/>
-              <stop offset=".42" stop-color="#123325"/>
-              <stop offset=".76" stop-color="#2A5A40"/>
-              <stop offset="1" stop-color="#3E7A55"/>
-            </linearGradient>
-            <linearGradient id="hMtn1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#1D4632"/><stop offset="1" stop-color="#123021"/>
-            </linearGradient>
-            <radialGradient id="hMoonGlow" cx=".5" cy=".5" r=".5">
-              <stop offset="0" stop-color="#F6ECD2" stop-opacity=".5"/>
-              <stop offset="1" stop-color="#F6ECD2" stop-opacity="0"/>
-            </radialGradient>
-            <radialGradient id="hFire" cx=".5" cy=".5" r=".5">
-              <stop offset="0" stop-color="#FFC978" stop-opacity=".75"/>
-              <stop offset="1" stop-color="#FFC978" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="430" height="300" fill="url(#hSky)"/>
-          <circle cx="336" cy="66" r="58" fill="url(#hMoonGlow)"/>
-          <circle cx="336" cy="66" r="21" fill="#F6ECD2" opacity=".94"/>
-          <g fill="#F6ECD2" opacity=".6">
-            <circle cx="44" cy="38" r="1.3"/><circle cx="92" cy="22" r="1"/><circle cx="140" cy="52" r="1.1"/>
-            <circle cx="192" cy="28" r="1.2"/><circle cx="248" cy="56" r="1"/><circle cx="288" cy="26" r="1.1"/>
-            <circle cx="392" cy="116" r="1"/><circle cx="66" cy="80" r="1"/><circle cx="214" cy="76" r=".9"/>
-          </g>
-          <g transform="translate(0,-26)">
-          <path d="M0 192 60 138 104 172 152 126 208 184 252 150 302 188 358 146 430 198V300H0Z" fill="url(#hMtn1)" opacity=".8"/>
-          <path d="M0 214c60-18 96-8 140-14 46-6 74-22 120-10 50 13 90 4 170 22v88H0Z" fill="#17402D"/>
-          <path d="M0 238c70-14 118-4 168-10 62-8 112 2 172-4 40-4 70 4 90 8v68H0Z" fill="#0F2E1F"/>
-          <g fill="#092013">
-            <path d="M58 252l14-42 14 42z"/><path d="M58 234l14-40 14 40z"/>
-            <path d="M96 256l11-32 11 32z"/><path d="M96 243l11-30 11 30z"/>
-            <path d="M372 254l13-38 13 38z"/><path d="M372 238l13-36 13 36z"/>
-            <path d="M160 258l9-27 9 27z"/><path d="M160 247l9-25 9 25z"/>
-          </g>
-          <ellipse cx="292" cy="254" rx="52" ry="9" fill="#061A10" opacity=".5"/>
-          <path d="M292 200 256 254h72Z" fill="#C49468"/>
-          <path d="M292 200v54h36Z" fill="#9E7147"/>
-          <path d="M292 200 256 254h36Z" fill="#D6B08A"/>
-          <path d="M292 216 277 254h30Z" fill="#F7D089" opacity=".95"/>
-          <path d="M292 200v-12" stroke="#7E5734" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="292" cy="262" r="28" fill="url(#hFire)" opacity=".55"/>
-          <circle cx="292" cy="262" r="3" fill="#FFDB9B" opacity=".9"/>
-          </g>
-          <rect y="272" width="430" height="28" fill="#0B2115" opacity=".55"/>
-        </svg>
+        <img class="hero-photo" src="./images/hero.jpg" width="1200" height="800" alt="청도 자연속캠핑장 수영장과 인공폭포, 뒤로 산이 보이는 여름 풍경" fetchpriority="high" decoding="async">
         <div class="hero-inner">
           <span class="hero-eyebrow"><i></i>경북 청도 · 운문면</span>
           <h1>숲과 계곡 사이,<br>하룻밤의 여유</h1>
@@ -1589,6 +1672,64 @@ main { flex: 1; padding-bottom: 20px; }
 
       <section class="section">
         <div class="section-head">
+          <div class="t"><h2>사계절 현장 사진</h2><p>벚꽃 · 여름 물놀이 · 단풍, 캠핑장에서 직접 찍은 풍경</p></div>
+          <span class="section-link">12장</span>
+        </div>
+        <div class="gallery" id="galleryRail">
+          <button type="button" class="g-card" data-full="./images/spring-1.jpg" data-caption="봄 · 벚꽃 아래 캠핑 사이트">
+            <img src="./images/thumbs/spring-1.jpg" alt="벚꽃이 만개한 캠핑 사이트" loading="lazy" decoding="async" width="420" height="525">
+            <span class="g-cap"><em>봄</em>벚꽃 아래 사이트</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/spring-2.jpg" data-caption="봄 · 벚꽃길과 야영 사이트">
+            <img src="./images/thumbs/spring-2.jpg" alt="벚꽃길 너머로 보이는 야영 사이트" loading="lazy" decoding="async" width="420" height="525">
+            <span class="g-cap"><em>봄</em>벚꽃길과 사이트</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/spring-3.jpg" data-caption="봄 · 벚꽃 만개한 주차장">
+            <img src="./images/thumbs/spring-3.jpg" alt="벚꽃 아래 주차장과 그린 쉘터" loading="lazy" decoding="async" width="420" height="560">
+            <span class="g-cap"><em>봄</em>벚꽃 만개한 주차장</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/summer-1.jpg" data-caption="여름 · 수영장과 인공폭포">
+            <img src="./images/thumbs/summer-1.jpg" alt="산을 배경으로 한 수영장과 인공폭포" loading="lazy" decoding="async" width="420" height="315">
+            <span class="g-cap"><em>여름</em>수영장과 인공폭포</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/summer-2.jpg" data-caption="여름 · 수영장 옆 그늘 평상">
+            <img src="./images/thumbs/summer-2.jpg" alt="수영장 옆 그늘 평상과 인공폭포" loading="lazy" decoding="async" width="420" height="560">
+            <span class="g-cap"><em>여름</em>수영장 옆 그늘 평상</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/summer-3.jpg" data-caption="여름 · 인공폭포와 수영장">
+            <img src="./images/thumbs/summer-3.jpg" alt="인공폭포에서 물이 떨어지는 수영장" loading="lazy" decoding="async" width="420" height="560">
+            <span class="g-cap"><em>여름</em>인공폭포 물놀이</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/autumn-1.jpg" data-caption="가을 · 단풍 든 캠핑 사이트">
+            <img src="./images/thumbs/autumn-1.jpg" alt="단풍이 든 나무 사이 캠핑 사이트" loading="lazy" decoding="async" width="420" height="560">
+            <span class="g-cap"><em>가을</em>단풍 든 사이트</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/autumn-2.jpg" data-caption="가을 · 단풍과 계곡">
+            <img src="./images/thumbs/autumn-2.jpg" alt="단풍 든 사이트 옆 계곡" loading="lazy" decoding="async" width="420" height="560">
+            <span class="g-cap"><em>가을</em>단풍과 계곡</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/autumn-3.jpg" data-caption="가을 · 낙엽 깔린 사이트 길">
+            <img src="./images/thumbs/autumn-3.jpg" alt="낙엽이 깔린 캠핑 사이트 길" loading="lazy" decoding="async" width="420" height="560">
+            <span class="g-cap"><em>가을</em>낙엽 깔린 길</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/autumn-4.jpg" data-caption="가을 · 캠핑 사이트">
+            <img src="./images/thumbs/autumn-4.jpg" alt="가을 캠핑 사이트" loading="lazy" decoding="async" width="420" height="560">
+            <span class="g-cap"><em>가을</em>가을 사이트</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/autumn-5.jpg" data-caption="가을 · 사이트와 그린 쉘터">
+            <img src="./images/thumbs/autumn-5.jpg" alt="가을 사이트와 그린 쉘터" loading="lazy" decoding="async" width="420" height="560">
+            <span class="g-cap"><em>가을</em>사이트와 쉘터</span>
+          </button>
+          <button type="button" class="g-card" data-full="./images/autumn-6.jpg" data-caption="가을 · 늦가을 캠핑 사이트">
+            <img src="./images/thumbs/autumn-6.jpg" alt="늦가을 캠핑 사이트" loading="lazy" decoding="async" width="420" height="560">
+            <span class="g-cap"><em>가을</em>늦가을 사이트</span>
+          </button>
+        </div>
+        <p class="gallery-note">사진을 누르면 크게 볼 수 있습니다.</p>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
           <div class="t"><h2>부대시설</h2><p>대형 수영장 · 인공폭포 · 계곡과 숲</p></div>
         </div>
         <div class="facility">
@@ -1601,7 +1742,6 @@ main { flex: 1; padding-bottom: 20px; }
           <div><svg><use href="#i-table"/></svg><span>평상 대여</span></div>
           <div><svg><use href="#i-shower"/></svg><span>온수 샤워</span></div>
           <div><svg><use href="#i-parking"/></svg><span>무료 주차</span></div>
-          <div><svg><use href="#i-wifi"/></svg><span>와이파이</span></div>
         </div>
       </section>
 
@@ -1972,6 +2112,17 @@ main { flex: 1; padding-bottom: 20px; }
   <div class="sheet-foot">
     <button class="btn btn-primary btn-block" id="siteSheetBook">이 사이트로 예약하기</button>
   </div>
+</div>
+
+<!-- 사진 크게 보기 -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="현장 사진 크게 보기" hidden>
+  <button type="button" class="lb-close" id="lbClose" aria-label="닫기"><svg style="width:20px;height:20px"><use href="#i-close"/></svg></button>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="이전 사진"><svg style="width:20px;height:20px"><use href="#i-back"/></svg></button>
+  <figure class="lb-figure">
+    <img class="lb-img" id="lbImg" src="./images/hero.jpg" alt="">
+    <figcaption class="lb-cap" id="lbCap"></figcaption>
+  </figure>
+  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="다음 사진"><svg style="width:20px;height:20px"><use href="#i-chevron"/></svg></button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2833,6 +2984,18 @@ main { flex: 1; padding-bottom: 20px; }
 
   /* ------------------------------------------------------------- 그림 */
 
+  /* 실제 촬영 사진(images/) — 유형별 대표 컷 */
+  var TYPE_PHOTO = {
+    camp: { src: './images/thumbs/autumn-1.jpg', alt: '단풍 든 캠핑 사이트' },
+    bungalow: { src: './images/thumbs/summer-2.jpg', alt: '수영장 옆 그늘 평상 쉼터' },
+    pension: { src: './images/thumbs/spring-2.jpg', alt: '벚꽃이 핀 캠핑장 산책로' }
+  };
+
+  function photoThumb(type) {
+    var p = TYPE_PHOTO[type] || TYPE_PHOTO.camp;
+    return '<img src="' + p.src + '" alt="' + p.alt + '" loading="lazy" decoding="async" width="420" height="525">';
+  }
+
   function scene(type) {
     if (type === 'bungalow') {
       return '' +
@@ -2945,7 +3108,7 @@ main { flex: 1; padding-bottom: 20px; }
       }
       html += '' +
         '<button class="type-card" data-type="' + t + '">' +
-          '<span class="type-thumb">' + scene(t) + '</span>' +
+          '<span class="type-thumb">' + photoThumb(t) + '</span>' +
           '<span class="type-body">' +
             '<span class="tn">' + C.TYPE[t].label + '</span>' +
             '<span class="td">' + desc[t] + '</span>' +
@@ -2996,7 +3159,7 @@ main { flex: 1; padding-bottom: 20px; }
     var times = C.timesOf(state, site.type);
     return '' +
       '<button class="site-card' + (check.ok ? '' : ' is-off') + '" data-site="' + site.id + '">' +
-        '<span class="thumb">' + scene(site.type) + '</span>' +
+        '<span class="thumb">' + photoThumb(site.type) + '</span>' +
         '<span class="body">' +
           '<span class="name">' + C.esc(site.name) +
             '<span class="status-pill ' + (check.ok ? 'on' : 'off') + '">' + (check.ok ? '예약가능' : '마감') + '</span>' +
@@ -3049,6 +3212,10 @@ main { flex: 1; padding-bottom: 20px; }
   }
 
   /** 평상 대여 안내 (홈 · 이용안내 동시 렌더) */
+  var PYEONG_PHOTO = [
+    { src: './images/thumbs/summer-2.jpg', alt: '수영장 옆 그늘 평상' },
+    { src: './images/thumbs/summer-3.jpg', alt: '수영장과 인공폭포가 보이는 평상 자리' }
+  ];
   function renderPyeong() {
     var state = D.get();
     var ps = state.settings.pyeongsang;
@@ -3056,8 +3223,10 @@ main { flex: 1; padding-bottom: 20px; }
     var html = '';
     for (var i = 0; i < ps.items.length; i++) {
       var it = ps.items[i];
+      var ph = PYEONG_PHOTO[i % PYEONG_PHOTO.length];
       html += '' +
         '<div class="pyeong-card">' +
+          '<div class="pc-photo"><img src="' + ph.src + '" alt="' + ph.alt + '" loading="lazy" decoding="async" width="420" height="525"></div>' +
           '<div class="pc-head"><strong>' + C.esc(it.name) + '</strong><span>' + C.comma(it.price) + '원</span></div>' +
           '<div class="pc-meta">기준 ' + it.base + '인 · 차량 ' + it.cars + '대 · ' + C.esc(it.features) + '</div>' +
         '</div>';
@@ -3068,6 +3237,59 @@ main { flex: 1; padding-bottom: 20px; }
     var b = el('pyeongListGuide');
     if (b) { b.innerHTML = html; }
   }
+
+  /* ------------------------------------------------------------- 사진 갤러리 */
+
+  var gallery = { items: [], index: 0 };
+
+  function initGallery() {
+    var rail = el('galleryRail');
+    if (!rail) { return; }
+    var cards = qsa('.g-card', rail);
+    gallery.items = cards.map(function (c) {
+      return { full: c.getAttribute('data-full'), caption: c.getAttribute('data-caption') || '' };
+    });
+    rail.addEventListener('click', function (e) {
+      var card = e.target.closest ? e.target.closest('.g-card') : null;
+      if (!card) { return; }
+      openLightbox(cards.indexOf(card));
+    });
+    el('lbClose').addEventListener('click', closeLightbox);
+    el('lbPrev').addEventListener('click', function () { stepLightbox(-1); });
+    el('lbNext').addEventListener('click', function () { stepLightbox(1); });
+    el('lightbox').addEventListener('click', function (e) {
+      if (e.target === this) { closeLightbox(); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (el('lightbox').hidden) { return; }
+      if (e.key === 'Escape') { closeLightbox(); }
+      if (e.key === 'ArrowLeft') { stepLightbox(-1); }
+      if (e.key === 'ArrowRight') { stepLightbox(1); }
+    });
+  }
+
+  function showPhoto(i) {
+    var n = gallery.items.length;
+    if (!n) { return; }
+    gallery.index = (i + n) % n;
+    var it = gallery.items[gallery.index];
+    el('lbImg').src = it.full;
+    el('lbImg').alt = it.caption;
+    el('lbCap').textContent = it.caption + ' · ' + (gallery.index + 1) + '/' + n;
+  }
+
+  function openLightbox(i) {
+    el('lightbox').hidden = false;
+    document.body.classList.add('lb-open');
+    showPhoto(i);
+  }
+
+  function closeLightbox() {
+    el('lightbox').hidden = true;
+    document.body.classList.remove('lb-open');
+  }
+
+  function stepLightbox(dir) { showPhoto(gallery.index + dir); }
 
   /* ------------------------------------------------------------- 캘린더 */
 
@@ -3207,7 +3429,7 @@ main { flex: 1; padding-bottom: 20px; }
         } else {
           siteHtml += '' +
             '<button type="button" class="site-pick pk-row' + (selected ? ' is-selected' : '') + (check.ok ? '' : ' is-off') + '" data-pick="' + site.id + '">' +
-              '<span class="p-thumb">' + scene(site.type) + '</span>' +
+              '<span class="p-thumb">' + photoThumb(site.type) + '</span>' +
               '<span class="p-body">' +
                 '<span class="p-name">' + C.esc(site.name) + (check.ok ? '' : ' <span class="status-pill off">' + priceText + '</span>') + '</span>' +
                 '<span class="p-meta">기준 ' + site.base + '인' + (site.max > site.base ? ' / 최대 ' + site.max + '인' : '') + ' · 차량 ' + site.cars + '대</span>' +
@@ -3780,6 +4002,7 @@ main { flex: 1; padding-bottom: 20px; }
 
   function init() {
     bind();
+    initGallery();
     renderHome();
     renderFilters();
     renderSites();
